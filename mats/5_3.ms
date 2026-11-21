@@ -2247,6 +2247,15 @@
     (fl= (quotient -3.0 -2.0) 1.0)
     (fl= (quotient -3.0 2) -1.0)
     (eqv? (quotient (expt 7 150000) (expt 7 100000)) (expt 7 50000))
+    ;; a dividend many times longer than a divisor of more than 100 bigits
+    ;; makes Burnikel-Ziegler division combine many quotient chunks
+    (let* ([q (+ 1 (expt 3 50) (expt 2 195000))]
+           [y (+ 7 (expt 3 40) (expt 2 5000))]
+           [r (+ 5 (expt 3 30))]
+           [x (+ (* q y) r)])
+      (and (eqv? (quotient x y) q)
+           (eqv? (quotient (- x) y) (- q))
+           (eqv? (quotient x (- y)) (- q))))
     ;; following returns incorrect result in all versions prior to 5.9b
     (eq? (quotient (most-negative-fixnum) (- (most-negative-fixnum))) -1)
  )
