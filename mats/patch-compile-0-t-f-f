@@ -18,11 +18,14 @@
   3.mo:Expected error in mat letrec: "attempt to reference undefined variable a".
   3.mo:Expected error in mat letrec: "attempt to assign undefined variable b".
 ***************
-*** 278,289 ****
+*** 278,292 ****
   3.mo:Expected error in mat mrvs: "returned 3 values to single value return context".
   3.mo:Expected error in mat mrvs: "returned 3 values to single value return context".
   3.mo:Expected error in mat mrvs: "returned 0 values to single value return context".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of values received in multiple value context".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure p>".
 ! 3.mo:Expected error in mat mrvs: "returned 0 values to single value return context".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of values received in multiple value context".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of values received in multiple value context".
@@ -31,11 +34,14 @@
   3.mo:Expected error in mat mrvs: "returned 2 values to single value return context".
   3.mo:Expected error in mat mrvs: "returned 2 values to single value return context".
   3.mo:Expected error in mat mrvs: "cdr: a is not a pair".
---- 278,289 ----
+--- 278,292 ----
   3.mo:Expected error in mat mrvs: "returned 3 values to single value return context".
   3.mo:Expected error in mat mrvs: "returned 3 values to single value return context".
   3.mo:Expected error in mat mrvs: "returned 0 values to single value return context".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 1 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure p>".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
 ! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".

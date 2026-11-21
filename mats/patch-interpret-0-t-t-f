@@ -182,6 +182,23 @@
   3.mo:Expected error in mat letrec: "variable f is not bound".
   3.mo:Expected error in mat letrec: "attempt to reference undefined variable a".
 ***************
+*** 281,287 ****
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 1 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure p>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+--- 281,287 ----
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 1 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+***************
 *** 663,669 ****
   4.mo:Expected error in mat call-in-continuation: "call-in-continuation: #<procedure> is not a continuation".
   4.mo:Expected error in mat call-in-continuation: "call-in-continuation: #f is not a continuation mark sequence".

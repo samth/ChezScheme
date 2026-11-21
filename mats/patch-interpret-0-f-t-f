@@ -182,6 +182,23 @@
   3.mo:Expected error in mat letrec: "variable f is not bound".
   3.mo:Expected error in mat letrec: "attempt to reference undefined variable a".
 ***************
+*** 281,287 ****
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values (lambda () 5 (values 2)) (lambda (x y) (+ x y)))".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure p>".
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values values (lambda (x) x))".
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values values (lambda (x y) x))".
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values f (lambda (x y) x))".
+--- 281,287 ----
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values (lambda () 5 (values 2)) (lambda (x y) (+ x y)))".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+! 3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values values (lambda (x) x))".
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values values (lambda (x y) x))".
+  3.mo:Expected error in mat mrvs: "incorrect argument count in call (call-with-values f (lambda (x y) x))".
+***************
 *** 659,669 ****
   4.mo:Expected error in mat call-in-continuation: "call-in-other-continuation: #f is not an extension of of the attachments of #<continuation>".
   4.mo:Expected error in mat call-in-continuation: "call-in-other-continuation: (1 2 3) is not an extension of of the attachments of #<continuation>".

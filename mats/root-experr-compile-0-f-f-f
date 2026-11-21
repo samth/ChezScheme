@@ -279,6 +279,9 @@ primvars.mo:Expected error in mat trace-output-port: "trace-output-port: #<input
 3.mo:Expected error in mat mrvs: "returned 3 values to single value return context".
 3.mo:Expected error in mat mrvs: "returned 0 values to single value return context".
 3.mo:Expected error in mat mrvs: "incorrect number of values received in multiple value context".
+3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure>".
+3.mo:Expected error in mat mrvs: "incorrect number of arguments 0 to #<procedure p>".
 3.mo:Expected error in mat mrvs: "returned 0 values to single value return context".
 3.mo:Expected error in mat mrvs: "incorrect number of values received in multiple value context".
 3.mo:Expected error in mat mrvs: "incorrect number of values received in multiple value context".
