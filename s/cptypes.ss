@@ -1075,13 +1075,15 @@ Notes:
         (define-syntax define-specialize/fxfl
           (syntax-rules ()
             [(_ lev prim fxprim flprim)
+             (define-specialize/fxfl lev prim fxprim flprim flonum-pred)]
+            [(_ lev prim fxprim flprim fl-pred)
              (define-specialize lev prim
                ; Arity is checked before calling this handle.
                [e* (let* ([r* (get-type e*)]
                           [pr (cond
                                 [(andmap (lambda (r) (predicate-implies? r fixnum-pred)) r*)
                                  (lookup-primref 3 'fxprim)]
-                                [(andmap (lambda (r) (predicate-implies? r flonum-pred)) r*)
+                                [(andmap (lambda (r) (predicate-implies? r fl-pred)) r*)
                                  (lookup-primref 3 'flprim)]
                                 [else #f])])
                      (when pr
@@ -1094,8 +1096,8 @@ Notes:
         (define-specialize/fxfl 2 (>= r6rs:>=) fx>= fl>=)
         (define-specialize/fxfl 2 min fxmin flmin)
         (define-specialize/fxfl 2 max fxmax flmax)
-        (define-specialize/fxfl 2 even? fxeven? fleven?)
-        (define-specialize/fxfl 2 odd? fxodd? flodd?)
+        (define-specialize/fxfl 2 even? fxeven? fleven? flinteger-pred)
+        (define-specialize/fxfl 2 odd? fxodd? flodd? flinteger-pred)
         (define-specialize/fxfl 2 positive? fxpositive? flpositive?)
         (define-specialize/fxfl 2 negative? fxnegative? flnegative?)
         (define-specialize/fxfl 2 nonpositive? fxnonpositive? flnonpositive?)

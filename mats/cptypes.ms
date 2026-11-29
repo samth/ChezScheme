@@ -470,8 +470,16 @@
     '(lambda (x) (when (fixnum? x) (even? x)))
     '(lambda (x) (when (fixnum? x) (#3%fxeven? x))))
   (cptypes-equivalent-expansion?
-    '(lambda (x) (when (flonum? x) (even? x)))
-    '(lambda (x) (when (flonum? x) (#3%fleven? x))))
+    '(lambda (x) (when (flinteger? x) (even? x)))
+    '(lambda (x) (when (flinteger? x) (#3%fleven? x))))
+  (eq? 'even?
+       (let ([f (lambda (x) (and (flonum? x) (even? x)))])
+         (guard (c [#t (condition-who c)])
+           (f (read (open-input-string "0.5"))))))
+  (eq? 'odd?
+       (let ([f (lambda (x) (and (flonum? x) (odd? x)))])
+         (guard (c [#t (condition-who c)])
+           (f (read (open-input-string "+inf.0"))))))
   (cptypes-equivalent-expansion?
     '(lambda (x) (when (real? x) (rational-valued? x)))
     '(lambda (x) (when (real? x) (#3%rational? x))))
