@@ -3427,9 +3427,9 @@
     (unless (flonum? x) ($oops who "~s is not a flonum" x))
     (fl>= x 0.0)))
 
-(set-who! fleven?
-  (lambda (x)
-    (unless (flonum? x) ($oops who "~s is not a flonum" x))
+;; `who` is the name to report for a non-integer flonum `x`
+(set! $fleven?
+  (lambda (who x)
     (when (exceptional-flonum? x) (noninteger-error who x))
     (let ([y (fl* ($flfloor (fl/ x 2.0)) 2.0)])
       (cond
@@ -3437,15 +3437,19 @@
         [(fl= (fl+ y 1.0) x) #f]
         [else (noninteger-error who x)]))))
 
+(set! $flodd?
+  (lambda (who x)
+    (not ($fleven? who x))))
+
+(set-who! fleven?
+  (lambda (x)
+    (unless (flonum? x) ($oops who "~s is not a flonum" x))
+    ($fleven? who x)))
+
 (set-who! flodd?
   (lambda (x)
     (unless (flonum? x) ($oops who "~s is not a flonum" x))
-    (when (exceptional-flonum? x) (noninteger-error who x))
-    (let ([y (fl* ($flfloor (fl/ x 2.0)) 2.0)])
-      (cond
-        [(fl= x y) #f]
-        [(fl= (fl+ y 1.0) x) #t]
-        [else (noninteger-error who x)]))))
+    ($flodd? who x)))
 
 (set-who! flbit-field
   (lambda (x start end)

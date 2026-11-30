@@ -3093,6 +3093,13 @@ in fasl files does not generally make sense.
 %-----------------------------------------------------------------------------
 \section{Bug Fixes}\label{section:bugfixes}
 
+\subsection{Error name for \scheme{even?} and \scheme{odd?} on a non-integer flonum (10.5.0)}
+
+When the compiler knew that the argument to \scheme{even?} or
+\scheme{odd?} was a flonum, a non-integer flonum produced an error
+from \scheme{fleven?} or \scheme{flodd?}. The error now comes from
+\scheme{even?} or \scheme{odd?}.
+
 \subsection{Preserve fixnum vectors during vfasl conversion (10.5.0)}
 
 \scheme{vfasl-convert-file} now writes the correct length for fixnum

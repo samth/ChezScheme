@@ -1072,6 +1072,23 @@ Notes:
                   (finish '() e* r-int)]))])
 
       (let ()
+        ; the flonum version reports a non-integer flonum as an error from `prim`
+        (define-syntax define-specialize/even-odd
+          (syntax-rules ()
+            [(_ prim fxprim $flprim)
+             (define-specialize 2 prim
+               [(n) (let ([r (get-type n)])
+                      (cond
+                        [(predicate-implies? r fixnum-pred)
+                         (fold-call/primref/shallow preinfo (lookup-primref 3 'fxprim) (list n) ret (list r) ctxt ntypes oldtypes plxc)]
+                        [(predicate-implies? r flonum-pred)
+                         (fold-call/primref/shallow preinfo (lookup-primref 3 '$flprim) (list `(quote prim) n) ret (list `(quote prim) r) ctxt ntypes oldtypes plxc)]
+                        [else (void)]))])]))
+
+        (define-specialize/even-odd even? fxeven? $fleven?)
+        (define-specialize/even-odd odd? fxodd? $flodd?))
+
+      (let ()
         (define-syntax define-specialize/fxfl
           (syntax-rules ()
             [(_ lev prim fxprim flprim)
@@ -1094,8 +1111,6 @@ Notes:
         (define-specialize/fxfl 2 (>= r6rs:>=) fx>= fl>=)
         (define-specialize/fxfl 2 min fxmin flmin)
         (define-specialize/fxfl 2 max fxmax flmax)
-        (define-specialize/fxfl 2 even? fxeven? fleven?)
-        (define-specialize/fxfl 2 odd? fxodd? flodd?)
         (define-specialize/fxfl 2 positive? fxpositive? flpositive?)
         (define-specialize/fxfl 2 negative? fxnegative? flnegative?)
         (define-specialize/fxfl 2 nonpositive? fxnonpositive? flnonpositive?)
