@@ -5678,3 +5678,16 @@
        (black-box (expt 2 to-power))
        (loop (sub1 i))))))
   )
+
+(mat expeditor-uninitialized
+  ;; terminal operations do nothing before the terminal is initialized
+  (or (not (foreign-entry? "(cs)ee_bell"))
+      (begin
+        ((foreign-procedure "(cs)ee_bell" () void))
+        ((foreign-procedure "(cs)ee_carriage_return" () void))
+        ((foreign-procedure "(cs)ee_up" (integer-32) void) 1)
+        ((foreign-procedure "(cs)ee_clr_eol" () void))
+        ((foreign-procedure "(cs)ee_scroll_reverse" (integer-32) void) 1)
+        ((foreign-procedure "(cs)ee_enter_am_mode" () void))
+        (pair? ((foreign-procedure "(cs)ee_get_screen_size" () scheme-object)))))
+  )

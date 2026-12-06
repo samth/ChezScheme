@@ -3099,6 +3099,12 @@ in fasl files does not generally make sense.
 %-----------------------------------------------------------------------------
 \section{Bug Fixes}\label{section:bugfixes}
 
+\subsection{Expression-editor terminal operations before initialization (10.5.0)}
+
+The expression editor's terminal operations no longer crash when
+called before the terminal is initialized, which can happen when they
+are reachable from code other than the expression editor.
+
 \subsection{Reject reads into immutable buffers (10.5.0)}
 
 \scheme{get-string-n!}, \scheme{get-string-some!},

@@ -988,7 +988,7 @@ static ptr s_ee_get_screen_size(void) {
       INT n = (int)strtol(s, &endp, 10);
       if (n > 0 && *endp == '\0') ee_rows = n;
     }
-    if (ee_rows == 0) ee_rows = lines > 0 ? lines : 24;
+    if (ee_rows == 0) ee_rows = (init_status == 1 && lines > 0) ? lines : 24;
   }
 
   if (ee_cols == 0) {
@@ -997,7 +997,7 @@ static ptr s_ee_get_screen_size(void) {
       INT n = (int)strtol(s, &endp, 10);
       if (n > 0 && *endp == '\0') ee_cols = n;
     }
-    if (ee_cols == 0) ee_cols = columns > 0 ? columns : 80;
+    if (ee_cols == 0) ee_cols = (init_status == 1 && columns > 0) ? columns : 80;
   }
 
   return Scons(Sinteger(ee_rows), Sinteger(ee_cols > 1 && avoid_last_column ? ee_cols - 1 : ee_cols));
@@ -1096,7 +1096,10 @@ static void s_ee_nosignal(void) {
   set_stdin_attr(&new_termios, "nosignal");
 }
 
+/* operations that use terminfo do nothing unless s_ee_init_term succeeded */
+
 static void s_ee_enter_am_mode(void) {
+  if (init_status != 1) return;
   if (disable_auto_margin) {
     tputs(enter_am_mode, 1, eeputc);
    /* flush to minimize time span when automatic margins are disabled */
@@ -1129,34 +1132,42 @@ static void s_ee_nanosleep(U32 secs, U32 nanosecs) {
 }
 
 static void s_ee_up(I32 n) {
+  if (init_status != 1) return;
   while (n--) tputs(cursor_up, 1, eeputc);
 }
 
 static void s_ee_down(I32 n) {
+  if (init_status != 1) return;
   while (n--) tputs(cursor_down, 1, eeputc);
 }
 
 static void s_ee_left(I32 n) {
+  if (init_status != 1) return;
   while (n--) tputs(cursor_left, 1, eeputc);
 }
 
 static void s_ee_right(I32 n) {
+  if (init_status != 1) return;
   while (n--) tputs(cursor_right, 1, eeputc);
 }
 
 static void s_ee_clear_eol(void) {
+  if (init_status != 1) return;
   tputs(clr_eol, 1, eeputc);
 }
 
 static void s_ee_clear_eos(void) {
+  if (init_status != 1) return;
   tputs(clr_eos, 1, eeputc);
 }
 
 static void s_ee_clear_screen(void) {
+  if (init_status != 1) return;
   tputs(clear_screen, 1, eeputc);
 }
 
 static void s_ee_scroll_reverse(I32 n) {
+  if (init_status != 1) return;
  /* moving up from an entry that was only partially displayed,
     scroll-reverse may be called when cursor isn't at the top line of
     the screen, in which case we hope it will move up by one line.
@@ -1169,10 +1180,12 @@ static void s_ee_scroll_reverse(I32 n) {
 }
 
 static void s_ee_bell(void) {
+  if (init_status != 1) return;
   tputs(bell, 1, eeputc);
 }
 
 static void s_ee_carriage_return(void) {
+  if (init_status != 1) return;
   tputs(carriage_return, 1, eeputc);
 }
 
