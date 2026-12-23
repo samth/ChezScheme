@@ -5472,3 +5472,72 @@
           "0.00001016633744345556774")
   
   )
+
+(mat port-immutable-buffer ; catalog 059
+  ;; no safe port operation writes into an immutable string or bytevector
+  (begin
+    (define ($imm-string) (string->immutable-string (make-string 4 #\x)))
+    (define ($imm-bytevector) (bytevector->immutable-bytevector (make-bytevector 4 0)))
+    (define-syntax $rejects?
+      (syntax-rules ()
+        ;; the procedures check nothing at optimize level 3
+        [(_ e) (or (= (optimize-level) 3) (guard (c [#t #t]) e #f))]))
+    (define ($port-immutable-handler msg . args) (void))
+    #t)
+  (let ([s ($imm-string)])
+    (and ($rejects? (block-read (open-string-input-port "abcd") s))
+         ($rejects? (block-read (open-string-input-port "abcd") s 4))
+         (eqv? (block-read (open-string-input-port "abcd") s 0) 0)
+         (equal? s "xxxx")))
+  (let ([s ($imm-string)])
+    (let-values ([(op get) (open-string-output-port)])
+      (and ($rejects? (set-textual-port-output-buffer! op s))
+           ($rejects? (set-port-output-buffer! op s))
+           (begin (put-string op "abc") (equal? (get) "abc"))
+           (equal? s "xxxx"))))
+  (let ([bv ($imm-bytevector)])
+    (let-values ([(op get) (open-bytevector-output-port)])
+      (and ($rejects? (set-binary-port-output-buffer! op bv))
+           ($rejects? (set-port-output-buffer! op bv))
+           (begin (put-bytevector op #vu8(1 2 3)) (equal? (get) #vu8(1 2 3)))
+           (equal? bv #vu8(0 0 0 0)))))
+  ($rejects? (make-output-port $port-immutable-handler ($imm-string)))
+  ($rejects? (make-input/output-port $port-immutable-handler "" ($imm-string)))
+  ;; an immutable input buffer can be read, but not refilled
+  (output-port? (make-input/output-port $port-immutable-handler ($imm-string) (make-string 4)))
+  (begin
+    (with-output-to-file "testfile.ss" (lambda () (display "abcdefgh")) 'replace)
+    #t)
+  (let ([bv ($imm-bytevector)] [ip (open-file-input-port "testfile.ss")])
+    (set-binary-port-input-buffer! ip bv)
+    (let* ([b1 (get-u8 ip)] [b2 (get-u8 ip)] [rest (get-bytevector-all ip)])
+      (close-port ip)
+      (and (equal? (list b1 b2) '(0 0))
+           (equal? rest (string->utf8 "\x0;\x0;abcdefgh"))
+           (equal? bv #vu8(0 0 0 0)))))
+  (let ([bv ($imm-bytevector)] [ip (open-file-input-port "testfile.ss")])
+    (set-binary-port-input-buffer! ip bv)
+    (set-binary-port-input-size! ip 0)
+    (let ([b (get-u8 ip)])
+      (close-port ip)
+      (and (eqv? b (char->integer #\a)) (equal? bv #vu8(0 0 0 0)))))
+  (let ([s ($imm-string)] [ip (open-input-file "testfile.ss")])
+    (set-textual-port-input-buffer! ip s)
+    (set-textual-port-input-size! ip 0)
+    (let ([c (read-char ip)])
+      (close-port ip)
+      (and (eqv? c #\a) (equal? s "xxxx"))))
+  (let* ([bv ($imm-bytevector)] [n 0]
+         [ip (make-custom-binary-input-port "foo"
+               (lambda (bv start count)
+                 (if (= n 3)
+                     0
+                     (begin
+                       (set! n (+ n 1))
+                       (bytevector-u8-set! bv start n)
+                       1)))
+               #f #f #f)])
+    (set-binary-port-input-buffer! ip bv)
+    (set-binary-port-input-size! ip 0)
+    (and (eqv? (get-u8 ip) 1) (eqv? (get-u8 ip) 2) (equal? bv #vu8(0 0 0 0))))
+  )
