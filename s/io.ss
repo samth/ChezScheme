@@ -412,13 +412,32 @@ implementation notes:
       (if (enum-set-subset? (file-options perm-no-other-write) options) 0 #o2)
       (if (enum-set-subset? (file-options perm-other-execute) options) #o1 0)))
 
+  ;; the input buffer to refill once it is used up: an immutable buffer, which
+  ;; set-port-input-buffer! accepts, is replaced rather than written into
+  (define refillable-binary-buffer
+    (lambda (p)
+      (let ([bv (binary-port-input-buffer p)])
+        (if (mutable-bytevector? bv)
+            bv
+            (let ([bv (make-bytevector (bytevector-length bv))])
+              (set-binary-port-input-buffer! p bv)
+              (set-binary-port-input-size! p 0)
+              bv)))))
+  (define refillable-textual-buffer
+    (lambda (p)
+      (let ([str (textual-port-input-buffer p)])
+        (if (mutable-string? str)
+            str
+            (let ([str (make-string (string-length str))])
+              (set-textual-port-input-buffer! p str)
+              (set-textual-port-input-size! p 0)
+              str)))))
+
   (define-syntax do-read
     (syntax-rules ()
       [(_ read p_)
-       (let ([p p_])
-         (do-read read p
-                  (binary-port-input-buffer p)
-                  0 (bytevector-length (binary-port-input-buffer p))))]
+       (let* ([p p_] [bv (refillable-binary-buffer p)])
+         (do-read read p bv 0 (bytevector-length bv)))]
       [(_ read p_ buffer start count)
        (let ([p p_])
          (read ($port-info p) buffer start count (port-gz-mode p)))]))
@@ -726,7 +745,7 @@ implementation notes:
       n))
 
   (define (binary-port-read! who p read!)
-    (let ([bv (binary-port-input-buffer p)])
+    (let ([bv (refillable-binary-buffer p)])
       (let ([n (bv-read! who p read! bv 0 (bytevector-length bv))])
         (if (eq? 0 n)
             (eof-object)
@@ -869,7 +888,7 @@ implementation notes:
       n))
 
   (define (textual-port-read! who p read!)
-    (let ([str (textual-port-input-buffer p)])
+    (let ([str (refillable-textual-buffer p)])
       (let ([n (str-read! who p read! str 0 (string-length str))])
         (if (fx= n 0)
             (eof-object)
@@ -2616,7 +2635,7 @@ implementation notes:
           ((codec-info-decode ($port-info tp)) who tp str start count ifready?)))
       (define fill-from-codec
         (lambda (who tp ifready?)
-          (let ([buf (textual-port-input-buffer tp)])
+          (let ([buf (refillable-textual-buffer tp)])
             (let ([n (read-from-codec who tp buf 0 (string-length buf) ifready?)])
               (if (eof-object? n)
                   (begin
@@ -5600,7 +5619,9 @@ implementation notes:
     (define ($block-read who p s count)
       (if (fx= count 0)
           (if (port-eof? p) (eof-object) 0)
-          (call-port-handler get-some who p s 0 count)))
+          (begin
+            (unless (mutable-string? s) ($oops who "~s is not a mutable string" s))
+            (call-port-handler get-some who p s 0 count))))
     (set-who! block-read
       (case-lambda
         [(p s)
@@ -5841,6 +5862,7 @@ implementation notes:
               ($oops who "fixnum handler no longer supported; use open-fd-input-port")
               ($oops who "~s is not a procedure" handler)))
         (unless (string? buffer) ($oops who "~s is not a string" buffer))
+        (unless (mutable-string? buffer) ($oops who "~s is not a mutable string" buffer))
         (set-name
           ($make-textual-output-port "generic"
             $generic-port-handler
@@ -5854,6 +5876,7 @@ implementation notes:
               ($oops who "~s is not a procedure" handler)))
         (unless (string? ibuffer) ($oops who "~s is not a string" ibuffer))
         (unless (string? obuffer) ($oops who "~s is not a string" obuffer))
+        (unless (mutable-string? obuffer) ($oops who "~s is not a mutable string" obuffer))
         (set-name
           ($make-textual-input/output-port "generic"
             $generic-port-handler

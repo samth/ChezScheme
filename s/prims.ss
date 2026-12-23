@@ -1079,7 +1079,7 @@
   (get/set input size
     (lambda (p n) (and (fixnum? n) (fx<= 0 n (bytevector-length (binary-port-input-buffer p)))))
     (lambda (p n) (and (fixnum? n) (fx<= 0 n (string-length (textual-port-input-buffer p))))))
-  (get/set output buffer (lambda (p x) (bytevector? x)) (lambda (p x) (string? x)))
+  (get/set output buffer (lambda (p x) (mutable-bytevector? x)) (lambda (p x) (mutable-string? x)))
   (get/set output index
     (lambda (p n) (and (fixnum? n) (fx<= 0 n (binary-port-output-size p))))
     (lambda (p n) (and (fixnum? n) (fx<= 0 n (textual-port-output-size p)))))
@@ -1157,6 +1157,7 @@
     (unless (and (output-port? p) (textual-port? p))
       ($oops who "~s is not a textual output port" p))
     (unless (string? s) ($oops who "~s is not a string" s))
+    (unless (mutable-string? s) ($oops who "~s is not a mutable string" s))
     (set-textual-port-output-buffer! p s)))
 
 (define-who textual-port-output-index
@@ -1273,6 +1274,7 @@
     (unless (and (output-port? p) (binary-port? p))
       ($oops who "~s is not a binary output port" p))
     (unless (bytevector? bv) ($oops who "~s is not a bytevector" bv))
+    (unless (mutable-bytevector? bv) ($oops who "~s is not a mutable bytevector" bv))
     (set-binary-port-output-buffer! p bv)))
 
 (define-who binary-port-output-index

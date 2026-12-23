@@ -630,8 +630,8 @@ or equal to the string length of the port's output buffer.
 It also sets the output index to $0$.
 
 The procedure \scheme{set-port-output-buffer!} sets the output buffer field of
-\var{output-port} to $x$, which must be a string for textual ports and a
-bytevector for binary ports.
+\var{output-port} to $x$, which must be a mutable string for textual ports and
+a mutable bytevector for binary ports.
 It also sets the output size to the length of the string or bytevector
 and the output index to $0$.
 
