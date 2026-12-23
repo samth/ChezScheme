@@ -3810,6 +3810,16 @@
   (eqv? (bitwise-arithmetic-shift-right 5 (expt 2 128)) 0)
   (error? ; out of memory
    (bitwise-bit-field -1 2 (expt 2 128)))
+
+  ; bounds on either side of the width of a C int, which are fixnums on a
+  ; 64-bit machine
+  (let ([n (+ (expt 2 100) 12345)])
+    (and (eqv? (bitwise-bit-field n 0 (- (expt 2 32) 1)) n)
+         (eqv? (bitwise-bit-field n 0 (expt 2 32)) n)
+         (eqv? (bitwise-bit-field n 0 (+ (expt 2 32) 8)) n)
+         (eqv? (bitwise-bit-field n 99 (+ (expt 2 32) 8)) 2)
+         (eqv? (bitwise-bit-field n (expt 2 32) (+ (expt 2 32) 20)) 0)
+         (eqv? (bitwise-bit-field n (+ (expt 2 32) 5) (+ (expt 2 32) 40)) 0)))
   (eqv? (bitwise-bit-field -35 100 150) (- (expt 2 50) 1))
   (do ([n 1000 (fx- n 1)])
       ((fx= n 0) #t)
