@@ -2208,7 +2208,7 @@ static IBOOL s_same_devicep(INT fd1, INT fd2) {
         case FILE_TYPE_DISK:
           if (GetFileType(h2) == FILE_TYPE_DISK) {
             BY_HANDLE_FILE_INFORMATION info1, info2;
-            if (GetFileInformationByHandle(h1, &info1) && GetFileInformationByHandle(h1, &info2))
+            if (GetFileInformationByHandle(h1, &info1) && GetFileInformationByHandle(h2, &info2))
               return info1.dwVolumeSerialNumber == info2.dwVolumeSerialNumber 
                   && info1.nFileIndexHigh == info2.nFileIndexHigh 
                   && info1.nFileIndexLow == info2.nFileIndexLow;
@@ -2222,7 +2222,7 @@ static IBOOL s_same_devicep(INT fd1, INT fd2) {
 #else /* WIN32 */
   struct STATBUF statbuf1, statbuf2;
   if (FSTAT(fd1, &statbuf1) == 0 && FSTAT(fd2, &statbuf2) == 0)
-    return statbuf1.st_ino == statbuf2.st_ino;
+    return statbuf1.st_dev == statbuf2.st_dev && statbuf1.st_ino == statbuf2.st_ino;
 #endif /* WIN32 */
 
   return 0;
