@@ -5948,6 +5948,19 @@ evaluating module init
     `(100001 . 1))
   (let ([a (assq 'reloc-table (object-counts))])
     (or (not a) (not (assq 'static (cdr a)))))
+  ; types counted by a fixed size, guardian entries among them, report bytes
+  (let ([g (make-guardian)] [p (cons 1 2)])
+    (define (bytes-per-object type)
+      (let ([a (assv 1 (cdr (assq type (object-counts))))])
+        (/ (cddr a) (cadr a))))
+    (define e (ephemeron-cons p p))
+    (with-interrupts-disabled
+      (g p)
+      (parameterize ([enable-object-counts #t]) (collect 0 1))
+      (and (> (bytes-per-object 'ephemeron) 0)
+           (> (bytes-per-object 'guardian) 0)
+           (eq? (car e) p)
+           (not (g)))))
 )
 
 (mat object-references
