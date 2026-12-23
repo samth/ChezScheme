@@ -5599,12 +5599,21 @@ The definition of \scheme{parameterize} is similar to the definition of
       [(_ ((x e) ...) b1 b2 ...)
        (with-syntax ([(p ...) (generate-temporaries #'(x ...))]
                      [(y ...) (generate-temporaries #'(x ...))])
-         #'(let ([p x] ... [y e] ...)
-             (let ([swap (lambda ()
-                           (let ([t (p)]) (p y) (set! y t))
-                           ...)])
-               (dynamic-wind swap (lambda () b1 b2 ...) swap))))])))
+         #`(let ([p x] ... [y e] ...)
+             #,(let f ([p* #'(p ...)] [y* #'(y ...)])
+                 (if (null? p*)
+                     #'(let () b1 b2 ...)
+                     (with-syntax ([p (car p*)]
+                                   [y (car y*)]
+                                   [body (f (cdr p*) (cdr y*))])
+                       #'(let ([swap (lambda ()
+                                       (let ([t (p)]) (p y) (set! y t)))])
+                           (dynamic-wind swap (lambda () body) swap)))))))])))
 \endschemedisplay
+
+\noindent
+If a parameter's filter rejects its new value by raising an exception, the
+parameters set before it are restored.
 
 \section{Virtual registers\label{SECTVIRTUALREGISTERS}}
 

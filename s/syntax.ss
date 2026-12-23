@@ -8361,14 +8361,21 @@
       [(_ () e1 e2 ...) #'(let () e1 e2 ...)]
       [(_ ((x v) ...) e1 e2 ...)
        (with-syntax ([(p ...) (generate-temporaries #'(x ...))]
-                     [(y ...) (generate-temporaries #'(x ...))]
-                     [(t ...) (generate-temporaries #'(x ...))])
-         #'(let ([p x] ... [y v] ...)
-             (let ([swap (lambda ()
-                           (let ([t (p)] ...)
-                             (p y) ...
-                             (set! y t) ...))])
-               (dynamic-wind #t swap (lambda () e1 e2 ...) swap))))])))
+                     [(y ...) (generate-temporaries #'(x ...))])
+         ; one winder per parameter, so that when a parameter's filter
+         ; rejects its value, the parameters set before it are restored
+         #`(let ([p x] ... [y v] ...)
+             #,(let f ([p* #'(p ...)] [y* #'(y ...)])
+                 (if (null? p*)
+                     #'(let () e1 e2 ...)
+                     (with-syntax ([p (car p*)]
+                                   [y (car y*)]
+                                   [body (f (cdr p*) (cdr y*))])
+                       #'(let ([swap (lambda ()
+                                       (let ([t (p)])
+                                         (p y)
+                                         (set! y t)))])
+                           (dynamic-wind #t swap (lambda () body) swap)))))))])))
 
 (define-syntax with-continuation-mark
   (lambda (x)
