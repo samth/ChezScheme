@@ -1466,20 +1466,20 @@ ptr S_big_positive_bit_field(ptr x, ptr fxstart, ptr fxend) {
   uptr bits, maskbits;
 
  /* shift by whole bigits by decrementing length */
-  bigits = (unsigned)start / bigit_bits;
+  bigits = (uptr)start / bigit_bits;
   xl -= bigits;
   if (xl <= 0) return FIX(0);
-  bits = (unsigned)bigits * bigit_bits;
+  bits = (uptr)bigits * bigit_bits;
   start -= bits;
   end -= bits;
 
  /* compute maximum length of result */
-  bigits = (unsigned)end / bigit_bits;
+  bigits = (uptr)end / bigit_bits;
   if (xl <= bigits) {
     wl = xl;
     maskbits = 0;
   } else {
-    end -= (unsigned)bigits * bigit_bits;
+    end -= (uptr)bigits * bigit_bits;
     if (end != 0) {
       wl = bigits + 1;
       maskbits = bigit_bits - end;
