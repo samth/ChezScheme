@@ -5,6 +5,13 @@
 
 #include "ffi.h"
 
+/* slots of the vector that represents a callable */
+# define CALLABLE_PROC_INDEX   0
+# define CALLABLE_TYPES_INDEX  1
+# define CALLABLE_CODE_INDEX   2
+# define CALLABLE_ADJ_ACTIVE_INDEX 3
+# define CALLABLE_LENGTH       4
+
 /* 
    Encoding of a function type:
 
@@ -581,12 +588,16 @@ ptr S_ffi_closure(ptr types, ptr proc) {
   if (!Sfixnump(TO_PTR(closure)) || !Sfixnump(TO_PTR(code)))
     S_error("foreign-callable", "libffi code allocation not sufficiently aligned");
 
-  vec = S_vector_in(get_thread_context(), space_immobile_impure, 0, 3);
+  vec = S_vector_in(get_thread_context(), space_immobile_impure, 0, CALLABLE_LENGTH);
   S_immobilize_object(vec);
 
-  Svector_set(vec, 0, proc);
-  Svector_set(vec, 1, types);
-  Svector_set(vec, 2, TO_PTR(code));
+  Svector_set(vec, CALLABLE_PROC_INDEX, proc);
+  Svector_set(vec, CALLABLE_TYPES_INDEX, types);
+  Svector_set(vec, CALLABLE_CODE_INDEX, TO_PTR(code));
+  /* copied from `types`, which can move, so that the callback can tell
+     whether to activate the thread without looking at `types` */
+  Svector_set(vec, CALLABLE_ADJ_ACTIVE_INDEX,
+              Svector_ref(types, ADJ_ACTIVE_INDEX) != Sfalse ? Strue : Sfalse);
   
   ffi_prep_closure_loc(closure, cif, closure_callback, TO_VOIDP(vec), code);
 
@@ -603,22 +614,28 @@ ptr S_ffi_closure(ptr types, ptr proc) {
 static void closure_callback(UNUSED ffi_cif *cif, void *ret, void **args, void *user_data) {
   ptr caller_saved[4]; /* first four registers are preserved */
   ptr vec = TO_PTR(user_data);
-  ptr types = Svector_ref(vec, 1), type;
+  ptr types, type;
   ptr tc;
   ptr *arena_start, *arena;
-  iptr len = Svector_length(types), i;
-  iptr n_args = len - ARG_TYPE_START_INDEX;
+  iptr i, n_args;
   IBOOL ret_is_arg;
 #ifdef PTHREADS
+  IBOOL adjust_active = (Svector_ref(vec, CALLABLE_ADJ_ACTIVE_INDEX) != Sfalse);
   int active_state;
 #endif
 
 #ifdef PTHREADS
-  if (Svector_ref(types, ADJ_ACTIVE_INDEX) != Sfalse)
+  if (adjust_active)
     active_state = S_activate_thread();
   else
     active_state = 0;
 #endif
+
+  /* `vec` is immobile, but `types` can move in a collection, so it is
+     safe to use only while the thread is active, and only until Scheme
+     code runs */
+  types = Svector_ref(vec, CALLABLE_TYPES_INDEX);
+  n_args = Svector_length(types) - ARG_TYPE_START_INDEX;
 
   tc = get_thread_context();
   arena_start = S_get_call_arena(tc);
@@ -693,14 +710,14 @@ static void closure_callback(UNUSED ffi_cif *cif, void *ret, void **args, void *
 
   memcpy(caller_saved, &PBREGS(tc, 0), sizeof(caller_saved));
 
-  S_generic_invoke(tc, Svector_ref(vec, 0));
+  S_generic_invoke(tc, Svector_ref(vec, CALLABLE_PROC_INDEX));
 
   memcpy(&PBREGS(tc, 0), caller_saved, sizeof(caller_saved));
 
-  if (!ret_is_arg) {
-    /* in case GC moved `types` (but `vec` is immobile) */
-    types = Svector_ref(vec, 1);
+  /* in case GC moved `types` (but `vec` is immobile) */
+  types = Svector_ref(vec, CALLABLE_TYPES_INDEX);
 
+  if (!ret_is_arg) {
     /* move result to "arena" */
     type = Svector_ref(types, RET_TYPE_INDEX);
 
@@ -792,7 +809,7 @@ static void closure_callback(UNUSED ffi_cif *cif, void *ret, void **args, void *
   }
 
 #ifdef PTHREADS
-  if (Svector_ref(types, ADJ_ACTIVE_INDEX) != Sfalse)
+  if (adjust_active)
     S_unactivate_thread(active_state);
 #endif
 }
