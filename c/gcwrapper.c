@@ -130,7 +130,7 @@ void S_gc_init(void) {
   INITVECTIT(S_G.countof_names, countof_guardian) = S_intern((const unsigned char *)"guardian");
     S_G.countof_size[countof_guardian] = size_guardian_entry;
   INITVECTIT(S_G.countof_names, countof_oblist) = S_intern((const unsigned char *)"oblist");
-    S_G.countof_size[countof_guardian] = 0;
+    S_G.countof_size[countof_oblist] = 0;
   INITVECTIT(S_G.countof_names, countof_ephemeron) = S_intern((const unsigned char *)"ephemeron");
     S_G.countof_size[countof_ephemeron] = size_ephemeron;
   INITVECTIT(S_G.countof_names, countof_stencil_vector) = S_intern((const unsigned char *)"stencil-vector");
