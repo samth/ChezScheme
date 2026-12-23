@@ -4193,6 +4193,35 @@
              n
              1))
           10.5)
+  ;; A callable that returns a compound value deactivates its thread on
+  ;; return even when a collection during the call moves the callable's
+  ;; description and its old memory is reused; `eval` makes a new
+  ;; description that `collect` moves
+  (or (not (threaded?))
+      (not ($can-collect-safe?))
+      (let ([get (eval '(let ()
+                          (define-ftype three-doubles (struct [a double] [b double] [c double]))
+                          (foreign-callable __collect_safe
+                            (lambda (r n)
+                              (collect 0 1)
+                              (do ([i 20000 (fx- i 1)] [ls '() (cons (make-vector 15 #f) ls)])
+                                  ((fx= i 0)
+                                   (ftype-set! three-doubles (a) r n)
+                                   (ftype-set! three-doubles (b) r 1.0)
+                                   (ftype-set! three-doubles (c) r 2.0))))
+                            (double)
+                            (& three-doubles))))]
+            [call (foreign-procedure __collect_safe "call_then_in_unknown_thread"
+                                     (uptr (* thread-callback-T) double)
+                                     double)])
+        (with-interrupts-disabled
+          (lock-object get)
+          (let ([r (call-with-thread-callback
+                    (lambda (n) (collect 0) (+ n 1.0))
+                    (lambda (callback)
+                      (call (foreign-callable-entry-point get) callback 3.5)))])
+            (unlock-object get)
+            (eqv? r 7.5)))))
   ;; Try to crash a `__collect_safe` foreign-procedure call by moving the
   ;; return address out from under the foreign procedure. This attempt
   ;; should fail, because deactivating a thread first locks the

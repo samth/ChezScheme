@@ -199,6 +199,17 @@ EXPORT int call_in_many_unknown_threads(int (*proc)(int), int arg,
 
   return arg;
 }
+
+typedef struct { double a, b, c; } three_doubles;
+
+/* Calls `get`, whose result is too large for registers, and then `proc`
+   in an unknown thread */
+EXPORT double call_then_in_unknown_thread(three_doubles (*get)(double), double (*proc)(double), double arg)
+{
+  three_doubles r = get(arg);
+
+  return call_in_unknown_thread(proc, r.a + r.b + r.c, 1, 1, 0);
+}
 #endif /* FEATURE_PTHREADS */
 
 EXPORT unsigned spin_a_while(int amt, unsigned a, unsigned b)
