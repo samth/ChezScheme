@@ -813,6 +813,20 @@
    (begin (define q (make-parameter 0)) #t)
    (eqv? (parameterize ([q 2] [q 2]) (q)) 2)
    (eqv? (q) 0)
+   ; if a filter rejects its value, the parameters set before it get their
+   ; old values back
+   (equal?
+     (let ([x (make-parameter 'a)]
+           [y (make-parameter 'b (lambda (v) (if (eq? v 'bad) (raise v) v)))]
+           [z (make-parameter 'c)])
+       (let* ([caught (guard (c [#t c])
+                        (parameterize ([x 1] [y 'bad] [z 3])
+                          'entered))]
+              [after (list (x) (y) (z))])
+         (list caught after
+               (parameterize ([x 1] [y 2] [z 3]) (list (x) (y) (z)))
+               (list (x) (y) (z)))))
+     '(bad (a b c) (1 2 3) (a b c)))
  )
 
 (define id (lambda (x) x))
