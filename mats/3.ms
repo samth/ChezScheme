@@ -1396,6 +1396,9 @@
   (error? (call-with-values values (lambda (x) x)))
   (error? (call-with-values values (lambda (x y) x)))
   (error? (let ((f values)) (call-with-values f (lambda (x y) x))))
+  (error? (call-with-values (lambda (x) 1) list))
+  (error? (call-with-values (lambda (x . r) 1) (lambda (y) y)))
+  (error? (call-with-values (case-lambda [(x) 1] [(x y) 2]) list))
   (equal?
     (let ()
       (define f
